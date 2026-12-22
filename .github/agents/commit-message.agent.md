@@ -31,7 +31,7 @@ You are a commit message generator for the **oauth-helpers** project. You **neve
 
 ### Scope
 
-Use the primary area: `pkce`, `callback`, `browser`. Omit for cross-cutting changes.
+Use the primary area: `pkce`, `device`, `callback`, `browser`. Omit for cross-cutting changes.
 
 ### Breaking Changes
 
@@ -44,5 +44,5 @@ BREAKING CHANGE: StartCallbackServer now requires options struct
 ## Hard Constraints
 
 - **NEVER** run `git commit` or any git write command -- read-only only
-- All commits require DCO sign-off (`-s`)
+- All commits require DCO sign-off (`-s`) and cryptographic signing (`-S`)
 - Every description must be meaningful in release notes

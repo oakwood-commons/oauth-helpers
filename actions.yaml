@@ -1,0 +1,268 @@
+apiVersion: scafctl.io/v1
+kind: Solution
+
+metadata:
+  name: oauth-helpers-actions
+  version: 1.0.0
+  displayName: oauth-helpers Actions
+  description: Build, format, lint, test, coverage, benchmark, vulnerability check, and clean actions for oauth-helpers.
+  category: developer-tools
+  tags:
+    - ci
+    - build
+    - lint
+    - test
+    - library
+
+bundle:
+  plugins:
+    - name: directory
+      kind: provider
+      version: ">=0.2.1"
+    - name: exec
+      kind: provider
+      version: ">=0.7.1"
+
+spec:
+  workflow:
+    env:
+      CGO_ENABLED: "0"
+    actions:
+      ensure-cover-dir:
+        description: Ensure the cover directory exists
+        explicit: true
+        internal: true
+        when:
+          expr: '!filepath.exists("cover")'
+        provider: directory
+        inputs:
+          operation: mkdir
+          path: cover
+          createDirs: true
+
+      build:
+        description: Compile all packages in the module
+        explicit: true
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - build
+            - ./...
+          echo: true
+
+      test:
+        description: Run unit and integration tests with race detection enabled
+        explicit: true
+        provider: exec
+        inputs:
+          env:
+            CGO_ENABLED: "1"
+          command: go
+          args:
+            - test
+            - -race
+            - -shuffle=on
+            - -count=1
+            - -timeout
+            - 5m
+            - ./...
+          echo: true
+
+      test-cover:
+        description: Run tests with race detection and atomic coverage output into cover/cover.out
+        explicit: true
+        dependsOn:
+          - ensure-cover-dir
+        provider: exec
+        inputs:
+          env:
+            CGO_ENABLED: "1"
+          command: go
+          args:
+            - test
+            - -race
+            - -shuffle=on
+            - -count=1
+            - -timeout
+            - 5m
+            - -coverprofile=cover/cover.out
+            - -covermode=atomic
+            - ./...
+          echo: true
+
+      cover-report:
+        description: Print function-level test coverage summary from cover/cover.out
+        explicit: true
+        dependsOn:
+          - test-cover
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - tool
+            - cover
+            - -func=cover/cover.out
+          echo: true
+
+      cover-html:
+        description: Generate HTML coverage report at cover/coverage.html
+        explicit: true
+        dependsOn:
+          - test-cover
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - tool
+            - cover
+            - -html=cover/cover.out
+            - -o
+            - cover/coverage.html
+          echo: true
+
+      format-check:
+        description: Verify Go source files are formatted with gofmt -s
+        explicit: true
+        provider: exec
+        inputs:
+          command: |
+            set -e
+            unformatted="$(gofmt -s -l .)"
+            if [ -n "$unformatted" ]; then
+              printf '%s\n' "$unformatted"
+              echo "Run 'gofmt -s -w .' to format the listed files." >&2
+              exit 1
+            fi
+
+      vet:
+        description: Run go vet across the module
+        explicit: true
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - vet
+            - ./...
+          echo: true
+
+      lint:
+        description: Run golangci-lint across the module
+        explicit: true
+        provider: exec
+        inputs:
+          command: golangci-lint
+          args:
+            - run
+            - ./...
+          echo: true
+
+      lint-fix:
+        description: Run golangci-lint with auto-fix across the module
+        explicit: true
+        provider: exec
+        inputs:
+          command: golangci-lint
+          args:
+            - run
+            - --fix
+            - ./...
+          echo: true
+
+      vulncheck:
+        description: Check for known vulnerabilities with govulncheck
+        explicit: true
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - run
+            - golang.org/x/vuln/cmd/govulncheck@latest
+            - ./...
+          echo: true
+
+      mod-tidy:
+        description: Download and tidy Go module dependencies
+        explicit: true
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - mod
+            - tidy
+          echo: true
+
+      bench:
+        description: Run Go benchmarks with memory allocation stats
+        explicit: true
+        provider: exec
+        inputs:
+          command: go
+          args:
+            - test
+            - "-bench=."
+            - -benchmem
+            - "-run=^$"
+            - -count=1
+            - ./...
+          echo: true
+
+      clean-dist:
+        description: Remove dist build artifact directory
+        explicit: true
+        internal: true
+        when:
+          expr: 'filepath.exists("dist")'
+        provider: directory
+        inputs:
+          operation: rmdir
+          path: dist
+          force: true
+
+      clean-cover:
+        description: Remove cover output directory
+        explicit: true
+        internal: true
+        when:
+          expr: 'filepath.exists("cover")'
+        provider: directory
+        inputs:
+          operation: rmdir
+          path: cover
+          force: true
+
+      clean-coverage-file:
+        description: Remove root coverage.out file
+        explicit: true
+        internal: true
+        when:
+          expr: 'filepath.exists("coverage.out")'
+        provider: file
+        inputs:
+          operation: delete
+          path: coverage.out
+
+      clean:
+        description: Remove local build and coverage artifacts
+        explicit: true
+        dependsOn:
+          - clean-dist
+          - clean-cover
+          - clean-coverage-file
+        provider: message
+        inputs:
+          type: success
+          message: "Cleaned build and coverage artifacts."
+
+      ci:
+        description: Full local CI pipeline (format-check, lint, test, and build)
+        explicit: true
+        dependsOn:
+          - format-check
+          - lint
+          - test
+          - build
+        provider: message
+        inputs:
+          type: success
+          message: "CI checks passed (format-check, lint, test, build)."

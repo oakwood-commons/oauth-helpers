@@ -9,6 +9,7 @@ not to restate style preferences.
 
 Read the repository's own guidance directly rather than inventing parallel rules:
 
+- `AGENTS.md` -- package layout, build/test/lint commands, and key invariants.
 - `.github/copilot-instructions.md` -- repository architecture, build/test/lint commands, and coding conventions.
 - `.github/instructions/` -- path- and role-specific implementation constraints.
 
