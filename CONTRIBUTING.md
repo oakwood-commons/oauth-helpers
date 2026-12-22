@@ -10,109 +10,96 @@ See our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ### Developer Certificate of Origin (DCO) & Commit Signing
 
-All commits must be **DCO signed-off** (`-s`) -- this certifies you have the right to submit the contribution under the project's license per the [Developer Certificate of Origin](https://developercertificate.org/).
+All commits must be:
+1. **GPG/SSH signed** (`-S`) -- verifies commit author identity
+2. **DCO signed-off** (`-s`) -- certifies you have the right to submit the contribution under the project's license per the [Developer Certificate of Origin](https://developercertificate.org/)
 
-Sign commits with `-s`:
+Sign commits with both `-s` and `-S`:
 
-```bash
-git commit -s -m "feat: add new feature"
-```
-
-If you forget, amend the last commit:
-
-```bash
-git commit --amend -s --no-edit
-```
+~~~bash
+git commit -s -S -m "feat: add new feature"
+~~~
 
 ### Prerequisites
 
-- Go 1.23.0+
-- [Task](https://taskfile.dev/) (optional, for running project tasks)
+- Go 1.27.5+ (matches the `go` directive in `go.mod`)
+- [scafctl](https://github.com/oakwood-commons/scafctl)
 - golangci-lint
 - Git
 
 ### Setup
 
-```bash
+~~~bash
 # Clone the repository
 git clone https://github.com/oakwood-commons/oauth-helpers.git
 cd oauth-helpers
 
-# Install dependencies
+# Download dependencies
 go mod download
 
-# Run tests
-go test ./...
-
-# Run linter
-golangci-lint run
-```
-
-Or using Task:
-
-```bash
-task test
-task lint
-```
+# Build and run tests via actions.yaml
+scafctl run action build
+scafctl run action test
+scafctl run action lint
+~~~
 
 ## Development Workflow
 
 ### 1. Create a Branch
 
-```bash
+~~~bash
 git checkout -b feat/my-feature
 # or
 git checkout -b fix/my-bugfix
-```
+~~~
 
 ### 2. Make Changes
 
 Follow the coding standards below.
 
-### 3. Test Your Changes
+### 3. Test and Format Your Changes
 
-```bash
-# Run all tests
-go test ./...
+~~~bash
+# Verify formatting (gofmt -s)
+scafctl run action format-check
 
-# Run with race detector
-go test -race ./...
+# Run all tests with race detection
+scafctl run action test
 
-# Run with coverage
-go test -coverprofile=coverage.out ./...
-go tool cover -html=coverage.out
-```
-
-Or using Task:
-
-```bash
-task test
-task test-cover
-task coverage:html
-```
+# Run with coverage into cover/cover.out and generate HTML report
+scafctl run action test-cover
+scafctl run action cover-html
+~~~
 
 ### 4. Lint Your Code
 
-```bash
-golangci-lint run --fix
-```
+~~~bash
+scafctl run action lint
+scafctl run action lint-fix
+~~~
 
-Or:
+Or run the full local CI pipeline (format-check, lint, test, and build) in one command:
 
-```bash
-task lint:fix
-```
+~~~bash
+scafctl run action ci
+~~~
+
+If you edit `actions.yaml`, validate it before committing:
+
+~~~bash
+scafctl validate -f actions.yaml
+~~~
 
 ### 5. Commit with Conventional Commits
 
-```bash
+~~~bash
 # Format: <type>(<scope>): <description>
 
-git commit -s -m "feat(callback): add timeout configuration"
-git commit -s -m "fix(pkce): handle edge case in verifier generation"
-git commit -s -m "docs: update README with usage examples"
-git commit -s -m "test(browser): add URL validation tests"
-```
+git commit -s -S -m "feat(callback): add timeout configuration"
+git commit -s -S -m "fix(pkce): handle edge case in verifier generation"
+git commit -s -S -m "docs: update README with usage examples"
+git commit -s -S -m "test(browser): add URL validation tests"
+~~~
 
 **Types:**
 - `feat`: New feature
@@ -121,21 +108,22 @@ git commit -s -m "test(browser): add URL validation tests"
 - `test`: Tests
 - `refactor`: Code refactoring
 - `perf`: Performance improvement
+- `ci`: CI and workflow configuration
 - `chore`: Maintenance tasks
 
 ### 6. Push and Create PR
 
-```bash
+~~~bash
 git push origin feat/my-feature
-```
+~~~
 
-Then create a Pull Request on GitHub.
+Then create a Pull Request on GitHub (required CI checks: `CI / DCO`, `CI / Lint`, `CI / Test`).
 
 ## Coding Standards
 
 ### Error Handling
 
-```go
+~~~go
 // Good: Wrap errors with context
 if err != nil {
     return fmt.Errorf("failed to start callback server: %w", err)
@@ -143,13 +131,13 @@ if err != nil {
 
 // Good: Use sentinel errors
 var ErrNotFound = errors.New("resource not found")
-```
+~~~
 
 ### Testing
 
 Use testify for assertions:
 
-```go
+~~~go
 func TestMyFunction(t *testing.T) {
     // Arrange
     input := "test"
@@ -161,11 +149,11 @@ func TestMyFunction(t *testing.T) {
     require.NoError(t, err)
     assert.Equal(t, "expected", result)
 }
-```
+~~~
 
 Use table-driven tests where appropriate:
 
-```go
+~~~go
 func TestMyFunction_Cases(t *testing.T) {
     tests := []struct {
         name     string
@@ -189,7 +177,7 @@ func TestMyFunction_Cases(t *testing.T) {
         })
     }
 }
-```
+~~~
 
 ## Breaking Changes
 
@@ -201,12 +189,7 @@ This project is pre-1.0, so breaking changes are allowed. When making them:
 
 ## Release Process
 
-Releases are automated via GitHub Actions on tag push:
-
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
+Releases are published as semver Git tags (`vX.Y.Z`) on `main`.
 
 ## Getting Help
 

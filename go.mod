@@ -1,6 +1,6 @@
 module github.com/oakwood-commons/oauth-helpers
 
-go 1.27.4
+go 1.27.5
 
 require github.com/stretchr/testify v1.12.1
 

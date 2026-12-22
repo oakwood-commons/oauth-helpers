@@ -19,6 +19,6 @@ Closes #
 - [ ] I have read the [CONTRIBUTING](../CONTRIBUTING.md) guide
 - [ ] My commits follow conventional commit format
 - [ ] I have added/updated tests for my changes
-- [ ] `go test ./...` passes
-- [ ] `task lint` passes
-- [ ] I have signed off my commits (`git commit -s`)
+- [ ] `scafctl run action test` passes
+- [ ] `scafctl run action lint` passes
+- [ ] I have signed off and signed my commits (`git commit -s -S`)

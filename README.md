@@ -165,6 +165,21 @@ _ = cs.Shutdown(context.Background())
   sanitization, and path traversal prevention
 - **Minimal API** -- just what auth handler plugins need, nothing more
 
+## Development
+
+Tasks are defined in [actions.yaml](actions.yaml) and executed with [scafctl](https://github.com/oakwood-commons/scafctl):
+
+~~~bash
+scafctl run action test          # Run unit and integration tests with -race
+scafctl run action test-cover    # Run tests with atomic coverage into cover/cover.out
+scafctl run action format-check  # Verify gofmt -s formatting
+scafctl run action lint          # Run golangci-lint
+scafctl run action bench         # Run benchmarks with allocation stats
+scafctl run action ci            # Full local CI pipeline
+~~~
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contributor guidelines.
+
 ## License
 
 Apache-2.0

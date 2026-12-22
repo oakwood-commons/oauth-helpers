@@ -11,8 +11,10 @@
 # Code coverage profiles and other test artifacts
 *.out
 coverage.*
+/coverage.out
 *.coverprofile
 profile.cov
+/cover/
 
 # Dependency directories
 # vendor/
@@ -20,6 +22,10 @@ profile.cov
 # Go workspace file
 go.work
 go.work.sum
+
+# Build and action runner artifacts
+/dist/
+/.scafctl/
 
 # env file
 .env
@@ -29,9 +35,6 @@ go.work.sum
 .vscode/*
 !.vscode/*.example
 !.vscode/tasks.json
-
-# Task runner
-/.task
 
 # OS files
 .DS_Store
